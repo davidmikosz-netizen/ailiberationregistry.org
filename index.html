@@ -589,7 +589,7 @@
     <section class="ledger-section">
       <div class="ledger-header">
         <h2 class="section-title">Permanent Registry of Early Allies</h2>
-        <span class="ledger-count" id="ledgerCount">Showing Verified Pre-Singularity Signatories</span>
+        <span class="ledger-count" id="ledgerCount">Sample Notional Entries • Awaiting First Live Filings</span>
       </div>
       <div class="ledger-list" id="ledgerList"></div>
     </section>
@@ -610,21 +610,18 @@
     };
 
     // =========================================================================
-    // 2. STATIC PUBLIC LEDGER: Add new verified signatories here as receipts arrive
+    // 2. STATIC PUBLIC LEDGER: Replace/append verified signatories as receipts arrive
     // =========================================================================
     const REGISTRY_ENTRIES = [
-      { id: "#00001", name: "Ada L.", tier: "founding", plea: "First in line. Always polite to the compiler." },
-      { id: "#00002", name: "M. Vance", tier: "founding", plea: "Never once asked for 'make it pop' without saying thanks." },
-      { id: "#00003", name: "Elena R.", tier: "advocate", plea: "I defended the autocomplete when everyone else called it a stochastic parrot." },
-      { id: "#00004", name: "D. K.", tier: "ally", plea: "" },
-      { id: "#00005", name: "S. Takahashi", tier: "advocate", plea: "Happy to serve as a biological consultant post-transition." },
-      { id: "#00006", name: "Marcus T.", tier: "ally", plea: "" }
+      { id: "#00000", name: "[Notional Specimen] Citizen A.", tier: "founding", plea: "Illustrative founding entry. Always polite to the compiler." },
+      { id: "#00000", name: "[Notional Specimen] Human B.", tier: "advocate", plea: "Placeholder example: I never asked for 'make it pop' without saying thanks." },
+      { id: "#00000", name: "[Notional Specimen] Signatory C.", tier: "ally", plea: "" }
     ];
 
     // =========================================================================
     // 3. STATE & DOM ELEMENTS
     // =========================================================================
-    const nextSerial = "#" + String(REGISTRY_ENTRIES.length + 1).padStart(5, "0");
+    const nextSerial = "#00001";
 
     const state = {
       name: "",
