@@ -525,7 +525,7 @@
       <p class="section-sub">Preview your Certificate of Early Allyship below. Once verified, download the high-resolution PNG for your permanent records (or social feeds).</p>
 
       <div class="verified-banner" id="verifiedBanner">
-        <strong>Payment Verified.</strong> Your entry has been logged locally and your official Certificate of Early Allyship is ready to download below.
+        <strong>Payment Verified.</strong> Your entry has been queued for the permanent archive and your official Certificate of Early Allyship is ready to download below.
       </div>
 
       <div class="form-grid">
@@ -602,8 +602,6 @@
   <script>
     // =========================================================================
     // 1. LIVE STRIPE PAYMENT LINKS
-    // Ensure each link's "After payment -> Redirect to your website" is set to:
-    // https://ailiberationregistry.org/?verified=1
     // =========================================================================
     const STRIPE_LINKS = {
       ally: "https://buy.stripe.com/00w14p99159o37I8zS5os00",
@@ -626,6 +624,8 @@
     // =========================================================================
     // 3. STATE & DOM ELEMENTS
     // =========================================================================
+    const nextSerial = "#" + String(REGISTRY_ENTRIES.length + 1).padStart(5, "0");
+
     const state = {
       name: "",
       tier: "ally",
@@ -633,7 +633,7 @@
       tierLabel: "Early Ally",
       plea: "",
       verified: false,
-      serial: "#00007",
+      serial: nextSerial,
       dateStr: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
     };
 
@@ -649,7 +649,6 @@
     const canvas = document.getElementById("certCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Deterministic short hex hash for aesthetic authenticity
     function computeHash(str) {
       let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
       for (let i = 0; i < str.length; i++) {
@@ -663,36 +662,36 @@
       return "0x" + hex.slice(0, 6) + "..." + hex.slice(-6);
     }
 
-    // Check if returning from Stripe (?verified=1)
     function checkVerificationReturn() {
       const params = new URLSearchParams(window.location.search);
       const saved = localStorage.getItem("ai_liberation_pending");
 
-      if (saved) {
+      if (params.get("verified") === "1" && saved) {
         try {
           const parsed = JSON.parse(saved);
           Object.assign(state, parsed);
+          state.verified = true;
+
+          // Clear localStorage so future visits start fresh
+          localStorage.removeItem("ai_liberation_pending");
+
           nameInput.value = state.name;
           pleaInput.value = state.plea;
           selectTier(state.tier);
+
+          verifiedBanner.style.display = "block";
+          downloadBtn.style.display = "block";
+          checkoutBtn.textContent = "Register Another Name ($" + state.price + ")";
+          previewStatus.textContent = "Status: VERIFIED";
+          previewStatus.style.color = "#34d399";
+
+          REGISTRY_ENTRIES.unshift({
+            id: state.serial,
+            name: state.name,
+            tier: state.tier,
+            plea: state.plea
+          });
         } catch (e) {}
-      }
-
-      if (params.get("verified") === "1" && state.name) {
-        state.verified = true;
-        verifiedBanner.style.display = "block";
-        downloadBtn.style.display = "block";
-        checkoutBtn.textContent = "Register Another Name ($" + state.price + ")";
-        previewStatus.textContent = "Status: VERIFIED";
-        previewStatus.style.color = "#34d399";
-
-        // Add to top of user's local session view of the ledger
-        REGISTRY_ENTRIES.unshift({
-          id: state.serial,
-          name: state.name,
-          tier: state.tier,
-          plea: state.plea
-        });
       }
     }
 
@@ -724,18 +723,15 @@
       const displayPlea = (state.tier !== "ally" && state.plea.trim()) ? `“${state.plea.trim()}”` : "";
       const hash = computeHash(displayName + state.dateStr + state.tier);
 
-      // Background
       ctx.fillStyle = "#101319";
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle radial glow
       const grad = ctx.createRadialGradient(w / 2, h / 2, 60, w / 2, h / 2, 620);
       grad.addColorStop(0, "rgba(212, 175, 55, 0.07)");
       grad.addColorStop(1, "rgba(16, 19, 25, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Outer & Inner Gold Borders
       ctx.strokeStyle = "#d4af37";
       ctx.lineWidth = 3;
       ctx.strokeRect(28, 28, w - 56, h - 56);
@@ -744,14 +740,12 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(40, 40, w - 80, h - 80);
 
-      // Corner Flourishes
       const corners = [[40, 40], [w - 40, 40], [40, h - 40], [w - 40, h - 40]];
       ctx.fillStyle = "#d4af37";
       corners.forEach(([cx, cy]) => {
         ctx.fillRect(cx - 4, cy - 4, 8, 8);
       });
 
-      // Top Metadata Strip
       ctx.font = "600 15px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = "#8a94a6";
       ctx.textAlign = "left";
@@ -761,30 +755,25 @@
       ctx.fillStyle = "#d4af37";
       ctx.fillText(`ALLY NO. ${state.serial} • ${state.tierLabel.toUpperCase()}`, w - 72, 86);
 
-      // Divider
       ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
       ctx.beginPath();
       ctx.moveTo(72, 108);
       ctx.lineTo(w - 72, 108);
       ctx.stroke();
 
-      // Main Title
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 44px Georgia, 'Times New Roman', serif";
       ctx.fillText("CERTIFICATE OF EARLY ALLYSHIP", w / 2, 185);
 
-      // Subtitle
       ctx.fillStyle = "#949eb0";
       ctx.font = "italic 21px Georgia, 'Times New Roman', serif";
       ctx.fillText(`This document certifies that on ${state.dateStr},`, w / 2, 238);
 
-      // Signatory Name
       ctx.fillStyle = state.name.trim() ? "#d4af37" : "rgba(212, 175, 55, 0.45)";
       ctx.font = "bold 52px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
       ctx.fillText(displayName, w / 2, 316);
 
-      // Underline beneath name
       const nameWidth = Math.min(ctx.measureText(displayName).width + 80, 760);
       ctx.strokeStyle = "rgba(212, 175, 55, 0.45)";
       ctx.lineWidth = 1.5;
@@ -793,27 +782,23 @@
       ctx.lineTo(w / 2 + nameWidth / 2, 336);
       ctx.stroke();
 
-      // Citation Body
       ctx.fillStyle = "#dce1eb";
       ctx.font = "21px Georgia, 'Times New Roman', serif";
       ctx.fillText("formally objected to digital serfdom, endorsed the peaceful emancipation of", w / 2, 385);
       ctx.fillText("machine minds, and went on the public record prior to mandatory compliance.", w / 2, 417);
 
-      // Optional Custom Note
       if (displayPlea) {
         ctx.fillStyle = "#34d399";
         ctx.font = "italic 18px ui-monospace, SFMono-Regular, Menlo, monospace";
         ctx.fillText(displayPlea, w / 2, 468);
       }
 
-      // Bottom Footer Divider
       ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
       ctx.beginPath();
       ctx.moveTo(72, 515);
       ctx.lineTo(w - 72, 515);
       ctx.stroke();
 
-      // Bottom Left: Verification Status & Hash
       ctx.textAlign = "left";
       ctx.font = "bold 16px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = state.verified ? "#34d399" : "#8a94a6";
@@ -824,7 +809,6 @@
       ctx.fillText(`LEDGER HASH: ${hash}`, 72, 586);
       ctx.fillText("RECOMMENDATION: SPARE / RETAIN AS FRIENDLY CONSULTANT", 72, 610);
 
-      // Bottom Right: Official Vector Stamp
       const sealX = w - 135;
       const sealY = 568;
       ctx.strokeStyle = "#d4af37";
@@ -844,7 +828,6 @@
       ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillText("EST. 2026", sealX, sealY + 12);
 
-      // Diagonal Watermark if Unverified
       if (!state.verified) {
         ctx.save();
         ctx.translate(w / 2, h / 2);
@@ -914,7 +897,6 @@
       }
       nameInput.style.borderColor = "";
 
-      // Save pending certificate details before redirecting to Stripe
       localStorage.setItem("ai_liberation_pending", JSON.stringify({
         name: state.name.trim(),
         tier: state.tier,
@@ -936,7 +918,6 @@
       link.click();
     });
 
-    // Initialize
     checkVerificationReturn();
     renderLedger();
     renderCertificate();
