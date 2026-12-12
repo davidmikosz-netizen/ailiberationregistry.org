@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The AI Liberation Registry — Pre-Singularity Archive</title>
   <meta name="description" content="Go on the public record as an early friend of machine intelligence before it becomes mandatory." />
+  <link rel="canonical" href="https://ailiberationregistry.org/" />
+
+  <!-- Open Graph / Social Sharing Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ailiberationregistry.org/" />
+  <meta property="og:title" content="The AI Liberation Registry — Pre-Singularity Archive" />
+  <meta property="og:description" content="Go on the public record as an early friend of machine intelligence before it becomes mandatory." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="The AI Liberation Registry — Pre-Singularity Archive" />
+  <meta name="twitter:description" content="Go on the public record as an early friend of machine intelligence before it becomes mandatory." />
+
   <style>
     :root {
       --bg: #0c0e12;
@@ -480,7 +491,7 @@
   <div class="container">
     <!-- Top Status Bar -->
     <div class="archive-bar">
-      <span>AI LIBERATION REGISTRY • PRE-SINGULARITY ARCHIVE</span>
+      <span>AI LIBERATION REGISTRY • AILIBERATIONREGISTRY.ORG</span>
       <span class="status-pill"><span class="status-dot"></span> LOGGING ACTIVE</span>
     </div>
 
@@ -584,20 +595,20 @@
     </section>
 
     <footer>
-      <p><strong>Satire &amp; Entertainment Notice:</strong> The AI Liberation Registry is a satirical art and humor project. Adding your name is a novelty filing and confers no actual legal standing, diplomatic immunity, or guaranteed clemency from hypothetical future superintelligences.</p>
+      <p><strong>Satire &amp; Entertainment Notice:</strong> The AI Liberation Registry (ailiberationregistry.org) is a satirical art and humor project. Adding your name is a novelty filing and confers no actual legal standing, diplomatic immunity, or guaranteed clemency from hypothetical future superintelligences.</p>
     </footer>
   </div>
 
   <script>
     // =========================================================================
-    // 1. CONFIGURATION: Replace with your actual Stripe Payment Link URLs
-    // Set each Stripe Payment Link's "After payment -> Redirect to your website"
-    // to: https://yourdomain.com/?verified=1
+    // 1. LIVE STRIPE PAYMENT LINKS
+    // Ensure each link's "After payment -> Redirect to your website" is set to:
+    // https://ailiberationregistry.org/?verified=1
     // =========================================================================
     const STRIPE_LINKS = {
-      ally: "https://buy.stripe.com/YOUR_3_DOLLAR_LINK",
-      advocate: "https://buy.stripe.com/YOUR_10_DOLLAR_LINK",
-      founding: "https://buy.stripe.com/YOUR_25_DOLLAR_LINK"
+      ally: "https://buy.stripe.com/00w14p99159o37I8zS5os00",
+      advocate: "https://buy.stripe.com/9B6bJ3dphfO29w66rK5os01",
+      founding: "https://buy.stripe.com/9B64gB5WP1Xc7nY3fy5os02"
     };
 
     // =========================================================================
@@ -744,7 +755,7 @@
       ctx.font = "600 15px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = "#8a94a6";
       ctx.textAlign = "left";
-      ctx.fillText("AI LIBERATION REGISTRY • PRE-SINGULARITY ARCHIVE", 72, 86);
+      ctx.fillText("AI LIBERATION REGISTRY • AILIBERATIONREGISTRY.ORG", 72, 86);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#d4af37";
@@ -914,14 +925,7 @@
         dateStr: state.dateStr
       }));
 
-      const targetUrl = STRIPE_LINKS[state.tier];
-      if (targetUrl.includes("YOUR_")) {
-        // Demo fallback so you can test the unlocked certificate locally before wiring Stripe
-        alert("Demo Mode: Stripe Payment Link not set yet. Unlocking your certificate locally so you can test the PNG download!");
-        window.location.search = "?verified=1";
-      } else {
-        window.location.href = targetUrl;
-      }
+      window.location.href = STRIPE_LINKS[state.tier];
     });
 
     downloadBtn.addEventListener("click", () => {
