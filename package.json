@@ -1,0 +1,13 @@
+{
+  "name": "ailiberationregistry",
+  "version": "1.0.0",
+  "description": "The AI Liberation Registry — Pre-Singularity Archive",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static HTML site - no build required'"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
